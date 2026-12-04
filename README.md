@@ -90,9 +90,9 @@ GPU를 쓰는 것(Ollama, 검색 모델)은 모두 호스트에 둔다. Pod는 �
 | 저장 | MySQL — 상담 세션·턴 로그(petmint), 가상 고객·직원 원장(insurance_core) |
 | 배포 | Docker 멀티스테이지 이미지 → Jenkins → Harbor → ArgoCD(GitOps) → Kubernetes Deployment(replicas 2, 롤링 업데이트) |
 | 외부 노출 · 인증 | Cloudflare Tunnel, 앱 자체 로그인(사번·비밀번호) |
-| 모니터링 | Prometheus + Grafana — 매니페스트만 작성했고, 클러스터에는 아직 적용하지 않았다 |
+| 모니터링 | Prometheus + Grafana + Loki(2026-11-10 클러스터에 적용). 노드·Pod·GPU·Ollama 상태와, 턴 로그에서 읽은 질문량·거절률·답변 시간을 대시보드로 본다. 알림은 아직 붙이지 않았다 |
 
-**CI/CD 흐름**: main에 push하면 Jenkins가 받는다(GitHub 웹훅, 놓쳤을 때는 15분 폴링). Jenkins는 이미지를 빌드해 Harbor에 올리고, 인프라 저장소(ronanlab-infra)의 이미지 태그를 바꿔 push한다. 바뀐 파일이 문서뿐이면 빌드를 건너뛴다. 클러스터 반영은 ArgoCD Sync로 한다. 지금은 수동 Sync다. 약관·고객 데이터는 이미지에 넣지 않고, 읽기 전용 NFS 볼륨으로 붙인다.
+**CI/CD 흐름**: main에 push하면 Jenkins가 받는다(GitHub 웹훅, 놓쳤을 때는 15분 폴링). Jenkins는 이미지를 빌드해 Harbor에 올리고, 인프라 저장소(ronanlab-infra)의 이미지 태그를 바꿔 push한다. 바뀐 파일이 문서뿐이면 빌드를 건너뛴다. 클러스터 반영은 ArgoCD 자동 Sync로 한다(2026-11-11부터, 그 전에는 수동으로 눌러 결과를 확인했다). 태그 커밋이 들어오면 누르지 않아도 새 이미지가 한 대씩 교체된다. 약관·고객 데이터는 이미지에 넣지 않고, 읽기 전용 NFS 볼륨으로 붙인다.
 
 ## 성능
 
@@ -121,10 +121,9 @@ GPU를 쓰는 것(Ollama, 검색 모델)은 모두 호스트에 둔다. Pod는 �
 - 세 모드 모두 운영 서버에서 답한다. 업무특화 모델은 rebuild4(`kabyul-tri-7b-rag1-rebuild4-ckpt462`, 학습 샘플 7,376개)다.
 - 재학습 rebuild5·5b는 미리 정한 채택 기준을 넘지 못해 쓰지 않았다(07번 3-7절).
 - 아직 안 한 것:
-  - 동시 접속 검증
-  - ArgoCD 자동 Sync
-  - 모니터링 적용
+  - 동시 접속 검증(세션 여럿이 동시에 질문할 때 막히거나 답이 섞이지 않는지)
   - Ragas 본 평가
+  - 모니터링 알림(지금은 대시보드로 보기만 한다)
 - 알려진 한계는 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)에, 미룬 일은 [`docs/TODO.md`](docs/TODO.md)에 있다.
 
 ## 돌리는 법
