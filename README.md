@@ -121,7 +121,6 @@ GPU를 쓰는 것(Ollama, 검색 모델)은 모두 호스트에 둔다. Pod는 �
 - 세 모드 모두 운영 서버에서 답한다. 업무특화 모델은 rebuild4(`kabyul-tri-7b-rag1-rebuild4-ckpt462`, 학습 샘플 7,376개)다.
 - 재학습 rebuild5·5b는 미리 정한 채택 기준을 넘지 못해 쓰지 않았다(07번 3-7절).
 - 아직 안 한 것:
-  - 동시 접속 검증(세션 여럿이 동시에 질문할 때 막히거나 답이 섞이지 않는지)
   - Ragas 본 평가
   - 모니터링 알림(지금은 대시보드로 보기만 한다)
 - 알려진 한계는 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)에, 미룬 일은 [`docs/TODO.md`](docs/TODO.md)에 있다.

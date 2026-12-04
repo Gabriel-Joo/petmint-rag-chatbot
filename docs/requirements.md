@@ -2,7 +2,7 @@
 다루는 곳: app/, web/, search_service/, data/hr_preprocess.py, data/hr_index.py
 읽은 커밋: 6710b83
 -->
-> 상태: 요구사항 확정. 2026-11-19 코드와 맞춰 봄. R1~R3 충족, R4 진행 중. 세 모드 모두 운영 서버에서 답한다: search-service 연결과 업무특화 모델 rebuild4(2026-10-21, 14번 1-4절), 인사규정 색인(hr_regulation 49건, 02번), 앱 로그인과 사내규정 개인화(2026-10-28, 14번 1-11절, `docs/archive/14_deployment_log.md` 1-17절). 남은 것은 동시 접속 검증, 다음 재학습(rebuild5 C안은 두 번 기준 미달로 접음, 07번). [docs:02_pipeline/14_deployment.md:73] [docs:02_pipeline/14_deployment.md:165] [docs:02_pipeline/14_deployment.md:317] [docs:02_pipeline/14_deployment.md:341] [docs:02_pipeline/02_embedding_index.md:1] [docs:02_pipeline/07_finetuning.md:574] [code:app/services/answer.py:183-193] [c:ddfc740] <!-- 인프라 확인(2026-11-19 인프라 관리자 답, ronanlab-infra fd9c6cc 판): apps/petmint/app/configmap.yaml:26, :30 --> <!-- 2026-11-19 잼: 운영 체험 흐름으로 사내규정 모드에 1회 물어 답이 옴. 업무특화와 일반은 묻지 않아 못 잼 -->
+> 상태: 요구사항 확정. 2026-11-19 코드와 맞춰 봄. R1~R3 충족, R4 진행 중. 세 모드 모두 운영 서버에서 답한다: search-service 연결과 업무특화 모델 rebuild4(2026-10-21, 14번 1-4절), 인사규정 색인(hr_regulation 49건, 02번), 앱 로그인과 사내규정 개인화(2026-10-28, 14번 1-11절, `docs/archive/14_deployment_log.md` 1-17절). 동시 접속(세션 셋 동시 질문)은 2026-12-04 확인. 남은 것은 다음 재학습(rebuild5 C안은 두 번 기준 미달로 접음, 07번). [docs:02_pipeline/14_deployment.md:73] [docs:02_pipeline/14_deployment.md:165] [docs:02_pipeline/14_deployment.md:317] [docs:02_pipeline/14_deployment.md:341] [docs:02_pipeline/02_embedding_index.md:1] [docs:02_pipeline/07_finetuning.md:574] [code:app/services/answer.py:183-193] [c:ddfc740] <!-- 인프라 확인(2026-11-19 인프라 관리자 답, ronanlab-infra fd9c6cc 판): apps/petmint/app/configmap.yaml:26, :30 --> <!-- 2026-11-19 잼: 운영 체험 흐름으로 사내규정 모드에 1회 물어 답이 옴. 업무특화와 일반은 묻지 않아 못 잼 -->
 
 ## 프로젝트 한 줄 요약
 
@@ -32,7 +32,7 @@
 - 보안: 모델, 데이터 사내 서버 상주, 외부 유출 0건 원칙 [code:app/config.py:66] [code:app/services/llm.py:34]
 - 접근성: 사설망 내부 서버를 외부(모바일)에서도 도메인으로 접속 (Cloudflare Tunnel 이용) [docs:02_pipeline/13_access_and_tunnel.md] <!-- 확인 못 함: 터널 공개 호스트 설정은 Cloudflare 대시보드 설정이라 저장소와 서버에서 읽을 수 없음 -->
 - 운영성: 개발은 로컬에서 uvicorn + vite, 배포는 Kubernetes(Deployment + 롤링 업데이트, replicas 2). ArgoCD가 Git을 기준으로 상태를 유지한다. ✓ 자동 Sync(2026-11-11, 그 전 2026-10-16부터 수동으로 매니페스트 반영을 확인했다) (14번 1-15절) [code:web/package.json] [code:Dockerfile] [code:web/src/components/ArchDiagram.tsx:69] [docs:02_pipeline/14_deployment.md:167] [docs:02_pipeline/14_deployment.md:464] [c:ddfc740] <!-- 인프라 확인(2026-11-19 인프라 관리자 답, ronanlab-infra fd9c6cc 판): apps/petmint/app/deployment.yaml:17-23, apps/petmint/app.yaml:4-6, :25-28 -->
-- 동시성: 여러 사용자 동시 접속은 FastAPI 비동기 처리 + Ollama 자체 큐로 해결. △ 설계. 생성은 운영에서 돌지만 동시 접속(세션 셋 동시 질문)은 검증 전이다(09번 5절). GPU 추론을 몇 개까지 동시에 돌릴지는 `OLLAMA_NUM_PARALLEL`로 정한다. △ 설정 전이라 Ollama 기본값을 따른다. VRAM 예산을 재면서 함께 정한다(09번 1-15절). [code:app/routers/chat_ws.py:54] [docs:02_pipeline/09_ui_design.md:632] [docs:02_pipeline/09_ui_design.md:793] <!-- 2026-11-19 잼: docker inspect ollama의 OLLAMA_ 환경변수는 OLLAMA_HOST 하나뿐이고 OLLAMA_NUM_PARALLEL은 없음(Ollama 0.34.0) -->
+- 동시성: 여러 사용자 동시 접속은 FastAPI 비동기 처리 + Ollama 자체 큐로 해결. △ 설계. 세션 셋 동시 질문은 2026-12-04 운영판에서 확인했다: 답이 섞이거나 연결이 막힌 턴은 없고, 생성은 한 번에 하나씩 차례로 돈다. 모드가 섞이면 모델 교체로 더 기다린다(09번 5절, `data/review/concurrency_measure.md`). GPU 추론을 몇 개까지 동시에 돌릴지는 `OLLAMA_NUM_PARALLEL`로 정한다. △ 설정 전이라 Ollama 기본값을 따른다. VRAM 예산을 재면서 함께 정한다(09번 1-15절). [code:app/routers/chat_ws.py:54] [docs:02_pipeline/09_ui_design.md:632] [docs:02_pipeline/09_ui_design.md:793] <!-- 2026-11-19 잼: docker inspect ollama의 OLLAMA_ 환경변수는 OLLAMA_HOST 하나뿐이고 OLLAMA_NUM_PARALLEL은 없음(Ollama 0.34.0) -->
 
 ## UI 설계 방향: 3탭 구조
 

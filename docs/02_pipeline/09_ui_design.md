@@ -824,7 +824,7 @@ Milvus에서 `coverage_type == "고급형"`은 null 행을 통과시키지 않�
 - [x]  `scope.allows()` 개수 = Milvus `query(filter=milvus_expr())` 개수 [code:data/search_scope.py:166-194]
 - [x]  `SearchScope.from_query`로 04번 테스트 질문을 돌려 기존 결과와 같은지 [code:data/search_scope.py:143-150]
 - [x]  필터 결함 재현: 고급형Ⅱ 가입자 scope로 "해지하면 환급금?" 검색 → 수정 전 보통약관 0건, 수정 후 상위권 [code:data/search_scope.py:126-141] <!-- 확인 못 함: 검증 실행 기록은 그때 원자료가 남지 않음 -->
-- [ ]  세션 3개 동시 질문: 수신이 막히지 않고 토큰이 섞이지 않는지
+- [x]  세션 3개 동시 질문: 수신이 막히지 않고 토큰이 섞이지 않는지 (2026-12-04 운영판, 체험 계정 셋, 4라운드 10턴. 섞인 턴 0, 막힌 연결 0. 생성은 한 번에 하나씩 차례로 돌아 마지막 사람이 기다리고, 모드가 섞이면 모델을 바꿔 올리느라 업무특화 첫 토큰이 17.9초까지 늦었다) [docs:data/review/concurrency_measure.md]
 - [ ]  상담 중 과거 상담 모달을 열고 닫았을 때 진행 중인 세션과 WS 연결이 그대로인지
 - [ ]  고객 등급을 바꾼 뒤 과거 상담을 열었을 때 당시 등급과 자기부담금으로 보이는지
 - [ ]  로그 1턴으로 Ragas 입력(question/answer/contexts)을 만들 수 있는지
